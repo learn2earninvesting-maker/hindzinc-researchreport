@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Hindustan Zinc — Research Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--navy:#0F1F3D;--orange:#E8701A;--green:#16A34A;--red:#DC2626;--amber:#D97706;--blue:#1D4ED8;--bg:#F8F9FC;--card:#FFFFFF;--cb:#E2E8F0;--text:#1A202C;--muted:#64748B;--sec:#374151;--nav:#0F1F3D;--thr:#F1F5F9;--alt:#F8FAFC;--hi:#FFF7ED;--dis:#FFFBEB;--sep:#E2E8F0;--sh:0 1px 3px rgba(0,0,0,.07)}
+[data-theme="dark"]{--bg:#0F172A;--card:#1E293B;--cb:#334155;--text:#F1F5F9;--muted:#94A3B8;--sec:#CBD5E1;--nav:#0D1B2A;--thr:#1E293B;--alt:#162032;--hi:#2D1F0A;--dis:#1C1400;--sep:#334155;--orange:#F09030;--sh:0 1px 3px rgba(0,0,0,.3)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.6;background:var(--bg);color:var(--text);transition:background .2s,color .2s}
+.nav{position:sticky;top:0;z-index:100;background:var(--nav);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.nav-top{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.nb{color:#fff;font-weight:700;font-size:14px}.nb span{color:var(--orange)}
+.dtgl{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:4px 12px;border-radius:20px;cursor:pointer;font-size:12px}
+.nav-tabs{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 8px}.nav-tabs::-webkit-scrollbar{display:none}
+.tb{flex-shrink:0;background:none;border:none;color:rgba(255,255,255,.6);padding:9px 12px;cursor:pointer;font-size:11px;font-weight:600;letter-spacing:.06em;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;text-transform:uppercase}
+.tb:hover{color:#fff}.tb.active{color:var(--orange);border-bottom-color:var(--orange)}
+.tp{display:none}.tp.active{display:block}
+.c{max-width:1280px;margin:0 auto;padding:22px 18px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+.g5{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--cb);border-radius:10px;padding:18px;box-shadow:var(--sh)}
+.kpi{background:var(--card);border:1px solid var(--cb);border-radius:10px;padding:14px 16px;text-align:center;box-shadow:var(--sh)}
+.kl{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600}
+.kv{font-size:22px;font-weight:700;font-family:'Courier New',monospace;margin:4px 0}
+.ks{font-size:12px;color:var(--muted)}
+.sh{display:block;margin:5px auto 0}
+.sec{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--orange);font-weight:700;padding-left:10px;border-left:4px solid var(--orange);border-bottom:1px solid var(--sep);padding-bottom:7px;margin:22px 0 14px}
+.sec:first-child{margin-top:0}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.bh{background:#FEE2E2;color:#DC2626}.bm{background:#FEF3C7;color:#D97706}.bl{background:#DCFCE7;color:#16A34A}.bo{background:#DBEAFE;color:#1D4ED8}
+.bacc{background:#FFF7ED;color:#E8701A;font-size:13px;padding:5px 16px}.bbuy{background:#DCFCE7;color:#16A34A;font-size:13px;padding:5px 16px}
+[data-theme="dark"] .bh{background:#450A0A;color:#FCA5A5}[data-theme="dark"] .bm{background:#451A00;color:#FCD34D}
+[data-theme="dark"] .bl{background:#052E16;color:#86EFAC}[data-theme="dark"] .bo{background:#1E3A5F;color:#93C5FD}
+[data-theme="dark"] .bacc{background:#3D1A00;color:#FDBA74}[data-theme="dark"] .bbuy{background:#052E16;color:#86EFAC}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--thr);color:var(--sec);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:9px 13px;text-align:left;border-bottom:2px solid var(--sep);white-space:nowrap}
+td{padding:9px 13px;border-bottom:1px solid var(--sep);color:var(--text);vertical-align:top}
+tr:nth-child(even) td{background:var(--alt)}
+.tdhi{background:var(--hi)!important;font-weight:600}
+.mono{font-family:'Courier New',monospace}
+.vb{background:linear-gradient(135deg,#0F1F3D,#1a3a6b);border-radius:12px;padding:26px;color:#fff;margin-bottom:18px}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-top:12px}
+.sbear{background:#FEE2E2;border:1px solid #FCA5A5;border-radius:10px;padding:14px;text-align:center}
+.sbase{background:#FFF7ED;border:1px solid #FDBA74;border-radius:10px;padding:14px;text-align:center}
+.sbull{background:#DCFCE7;border:1px solid #86EFAC;border-radius:10px;padding:14px;text-align:center}
+[data-theme="dark"] .sbear{background:#450A0A;border-color:#7F1D1D}[data-theme="dark"] .sbase{background:#3D1A00;border-color:#78350F}[data-theme="dark"] .sbull{background:#052E16;border-color:#14532D}
+.tc{border-left:4px solid;border-radius:8px;padding:14px;margin-bottom:11px;background:var(--card);box-shadow:var(--sh)}
+.tc.hi{border-color:var(--red)}.tc.med{border-color:var(--amber)}.tc.opt{border-color:var(--blue)}
+.tl{position:relative;padding-left:22px}.tl::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;background:var(--sep)}
+.ti{position:relative;margin-bottom:18px}.td2{position:absolute;left:-18px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--orange)}
+.tdate{font-size:12px;color:var(--muted);font-weight:600}.ttl{font-weight:600;font-size:14px;margin:2px 0}.tbody{font-size:13px;color:var(--sec)}
+.cw{position:relative;width:100%}
+.db{background:var(--dis);border-top:3px solid #D97706;padding:11px 18px;font-size:12px;color:var(--amber);text-align:center;margin-top:36px}
+.cc{border-radius:10px;border:1px solid var(--cb);background:var(--card);padding:18px;margin-bottom:14px}
+.hg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:230px}
+.hc{padding:8px;border-radius:4px;text-align:center;font-size:11px;font-weight:700}
+.hl{background:#DCFCE7;color:#166534}.hm{background:#FEF3C7;color:#92400E}.hhi{background:#FEE2E2;color:#991B1B}
+[data-theme="dark"] .hl{background:#052E16;color:#86EFAC}[data-theme="dark"] .hm{background:#451A00;color:#FCD34D}[data-theme="dark"] .hhi{background:#450A0A;color:#FCA5A5}
+.ir{display:flex;gap:8px;padding:8px;border-radius:6px;margin-bottom:6px}
+@media print{.nav,.dtgl,.nav-tabs{display:none!important}body{background:white!important}.tp{display:block!important}}
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="nav-top"><div class="nb">Hindustan Zinc Ltd &nbsp;<span>NSE: HINDZINC | BSE: 500188</span></div><button class="dtgl" onclick="toggleTheme()">☀/☾</button></div>
+<div class="nav-tabs">
+<button class="tb active" onclick="showTab(0)">Exec Summary</button>
+<button class="tb" onclick="showTab(1)">Overview</button>
+<button class="tb" onclick="showTab(2)">Business</button>
+<button class="tb" onclick="showTab(3)">Industry</button>
+<button class="tb" onclick="showTab(4)">Financials</button>
+<button class="tb" onclick="showTab(5)">Growth</button>
+<button class="tb" onclick="showTab(6)">Forensics</button>
+<button class="tb" onclick="showTab(7)">Valuation</button>
+<button class="tb" onclick="showTab(8)">Thesis</button>
+<button class="tb" onclick="showTab(9)">Risks</button>
+<button class="tb" onclick="showTab(10)">Concall</button>
+<button class="tb" onclick="showTab(11)">Cap. Alloc.</button>
+<button class="tb" onclick="showTab(12)">Ownership</button>
+<button class="tb" onclick="showTab(13)">Events</button>
+</div></nav>
+
+<!-- TAB 0: EXEC SUMMARY -->
+<div id="tab-0" class="tp active"><div class="c">
+<div class="vb">
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px;">
+<span class="bacc" style="font-size:15px;padding:8px 22px;border-radius:30px;">ACCUMULATE</span>
+<div><div style="font-size:12px;opacity:.7;text-transform:uppercase;">Conviction</div><div style="font-size:30px;font-weight:800;font-family:'Courier New',monospace;color:#F09030;">7 / 10</div></div>
+<div style="margin-left:auto;text-align:right;"><div style="font-size:11px;opacity:.7;">CMP (Apr 24, 2026)</div><div style="font-size:28px;font-weight:800;font-family:'Courier New',monospace;">&#8377;589</div><div style="font-size:11px;opacity:.7;">Mkt Cap &#8377;2,51,195 Cr | 52W: &#8377;385&#8211;&#8377;733</div></div>
+</div>
+<p style="font-size:14px;line-height:1.75;opacity:.9;">Hindustan Zinc is India's only integrated zinc-lead-silver producer and the world's second-largest integrated zinc producer, commanding a 75% domestic zinc market share. FY26 delivered record results: revenue &#8377;40,844 Cr (+20% YoY), PAT &#8377;13,832 Cr (+34% YoY), EBITDA margin 54% — world-class for any mining company globally. The silver story is the hidden catalyst: silver revenues nearly tripled in Q4 as global silver prices surged, and HZL's FY27 guidance targets 680 MT of silver production. The key risk is dual: (a) commodity price cyclicality — a LME zinc correction would hit earnings sharply given the operating leverage, and (b) the Vedanta promoter overhang — DTD has encumbered 50.1% of HZL shares for NCD redemption, a governance concern. Accumulate on dips below &#8377;550 for a FY27 base target of &#8377;680.</p>
+</div>
+<div class="g5" style="margin-bottom:18px;">
+<div class="kpi"><div class="kl">CMP</div><div class="kv">&#8377;589</div><div class="ks">52W: &#8377;385&#8211;&#8377;733</div><svg class="sh" width="80" height="26"><polyline points="0,24 13,18 26,22 39,14 52,10 65,8 80,6" fill="none" stroke="#E8701A" stroke-width="2"/></svg></div>
+<div class="kpi"><div class="kl">Mkt Cap</div><div class="kv" style="font-size:16px;">&#8377;2.51L Cr</div><div class="ks">Large Cap</div><svg class="sh" width="80" height="26"><polyline points="0,22 13,18 26,20 39,14 52,10 65,8 80,5" fill="none" stroke="#E8701A" stroke-width="2"/></svg></div>
+<div class="kpi"><div class="kl">PE (TTM)</div><div class="kv">18.1x</div><div class="ks">EPS &#8377;32.7 (FY26E)</div><svg class="sh" width="80" height="26"><polyline points="0,22 13,26 26,18 39,22 52,16 65,14 80,12" fill="none" stroke="#E8701A" stroke-width="2"/></svg></div>
+<div class="kpi"><div class="kl">ROE (FY26)</div><div class="kv">77%</div><div class="ks">ROCE: 61%</div><svg class="sh" width="80" height="26"><polyline points="0,22 13,20 26,18 39,14 52,12 65,10 80,8" fill="none" stroke="#16A34A" stroke-width="2"/></svg></div>
+<div class="kpi"><div class="kl">Div. Yield</div><div class="kv">5.5%+</div><div class="ks">&#8377;11/sh FY27 interim</div><svg class="sh" width="80" height="26"><polyline points="0,14 13,14 26,16 39,12 52,10 65,10 80,8" fill="none" stroke="#16A34A" stroke-width="2"/></svg></div>
+</div>
+<div class="sec">Bear / Base / Bull — 12-Month Targets</div>
+<div class="sg">
+<div class="sbear"><div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#DC2626;margin-bottom:6px;">Bear</div><div style="font-size:28px;font-weight:800;font-family:'Courier New',monospace;color:#DC2626;">&#8377;420</div><div style="font-size:12px;font-weight:700;color:#DC2626;">-29% downside</div><div style="font-size:12px;margin-top:6px;color:#64748B;">LME zinc falls to $2,200/t. Silver corrects 20%. PAT &#8377;8,500 Cr. PE 13x.</div></div>
+<div class="sbase"><div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#D97706;margin-bottom:6px;">Base</div><div style="font-size:28px;font-weight:800;font-family:'Courier New',monospace;color:#D97706;">&#8377;680</div><div style="font-size:12px;font-weight:700;color:#D97706;">+15% upside</div><div style="font-size:12px;margin-top:6px;color:#64748B;">Zinc $2,800/t. Silver firm. FY27 PAT &#8377;15,000 Cr. PE 18x. Dividend yield 6%+.</div></div>
+<div class="sbull"><div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#16A34A;margin-bottom:6px;">Bull</div><div style="font-size:28px;font-weight:800;font-family:'Courier New',monospace;color:#16A34A;">&#8377;820</div><div style="font-size:12px;font-weight:700;color:#16A34A;">+39% upside</div><div style="font-size:12px;margin-top:6px;color:#64748B;">Silver to $40/oz. Zinc above $3,200/t. Fertiliser plant adds new revenue. PE 22x.</div></div>
+</div>
+<div class="g2" style="margin-top:18px;">
+<div class="card"><div class="sec">Top Catalysts</div>
+<div class="ir" style="background:#F0FDF4;"><span style="color:#16A34A;font-size:16px;flex-shrink:0;">&#9650;</span><div><div style="font-weight:700;font-size:13px;">Silver Price Supercycle</div><div style="font-size:12px;color:#64748B;">Global silver demand from solar panels, EVs, and data centres creating structural demand. HZL India's only primary silver producer.</div></div></div>
+<div class="ir" style="background:#F0FDF4;"><span style="color:#16A34A;font-size:16px;flex-shrink:0;">&#9650;</span><div><div style="font-weight:700;font-size:13px;">Fertiliser Plant Commissioning (FY27 Q2)</div><div style="font-size:12px;color:#64748B;">510 KTPA fertiliser plant expected completion in Q2 FY27. New revenue stream from zinc-sulphate and DAP — high value-added.</div></div></div>
+<div class="ir" style="background:#F0FDF4;"><span style="color:#16A34A;font-size:16px;flex-shrink:0;">&#9650;</span><div><div style="font-weight:700;font-size:13px;">Doubling Mining Capacity to 2 MTPA by 2030</div><div style="font-size:12px;color:#64748B;">$500-600M FY27 capex for capacity expansion. Volume growth decouples earnings from pure commodity price cyclicality.</div></div></div>
+</div>
+<div class="card"><div class="sec">Top Risks</div>
+<div class="ir" style="background:#FEF2F2;"><span style="color:#DC2626;font-size:16px;flex-shrink:0;">&#9660;</span><div><div style="font-weight:700;font-size:13px;">Promoter Pledge / NCD Overhang</div><div style="font-size:12px;color:#64748B;">Vedanta's DTD encumbered 50.1% of HZL shares for NCD redemption. Risk of forced selling if Vedanta group faces liquidity stress.</div></div></div>
+<div class="ir" style="background:#FEF2F2;"><span style="color:#DC2626;font-size:16px;flex-shrink:0;">&#9660;</span><div><div style="font-weight:700;font-size:13px;">LME Zinc Price Cyclicality</div><div style="font-size:12px;color:#64748B;">Operating leverage is enormous — 20% drop in zinc price could reduce PAT by 30-35% given fixed cost base and high margin structure.</div></div></div>
+<div class="ir" style="background:#FEF2F2;"><span style="color:#DC2626;font-size:16px;flex-shrink:0;">&#9660;</span><div><div style="font-weight:700;font-size:13px;">Dividend Drain to Vedanta</div><div style="font-size:12px;color:#64748B;">~65% of dividends flow to Vedanta Ltd which uses them to service group debt. Limits HZL's ability to retain capital for growth.</div></div></div>
+</div>
+</div>
+</div><div class="db">&#9888; Data sourced from public sources. Not SEBI-registered investment advice. Verify before investing.</div></div>
+
+<!-- TAB 1: OVERVIEW -->
+<div id="tab-1" class="tp"><div class="c">
+<div class="sec">Company at a Glance</div>
+<div class="g2">
+<div class="card">
+<p style="font-size:14px;margin-bottom:10px;">Hindustan Zinc Ltd (HZL), incorporated in 1966, is India's only integrated producer of zinc, lead, and silver, and the world's second-largest integrated zinc producer by production. Headquartered at Zinc City, Udaipur, Rajasthan, the company operates across the entire value chain — from underground mining through smelting and refining to finished metal production.</p>
+<p style="font-size:14px;margin-bottom:10px;">HZL commands ~75% of India's primary zinc market and is the 3rd-largest silver producer globally with 800 MT annual capacity. Its Rampura Agucha mine is the world's largest underground zinc mining operation. The company has captive thermal power plants ensuring energy self-sufficiency, plus growing renewable energy capacity (18% in FY26, targeting 70% by FY28).</p>
+<p style="font-size:14px;">A Vedanta Group company — Vedanta Ltd holds ~64.9% and the Government of India holds ~27.9%, with the remainder freely traded. FY26 was a landmark year: record revenue &#8377;40,844 Cr, PAT &#8377;13,832 Cr, and EBITDA margin 54% — all all-time highs.</p>
+</div>
+<div class="card">
+<div style="font-size:11px;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;">Key Facts</div>
+<table><tr><td style="color:var(--muted);font-size:12px;">BSE / NSE</td><td class="mono">500188 / HINDZINC</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Parent</td><td>Vedanta Ltd (64.9% stake)</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Govt. of India</td><td class="mono">27.92% stake</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">HQ</td><td>Zinc City, Udaipur, Rajasthan</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Mines</td><td>Zawar, Rampura Agucha, Rajpura Dariba, Kayad, Sindesar Khurd (all Rajasthan)</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Products</td><td>Zinc (primary), Lead, Silver, Cadmium, Sulphuric Acid</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Mined Metal FY26</td><td class="mono">1,100 KT (record)</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Refined Metal FY26</td><td class="mono">1,048 KT (record)</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Silver FY26</td><td class="mono">~680 MT (guided)</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Zinc Mkt Share (India)</td><td class="mono">~75%</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Rating (CRISIL)</td><td>AAA / Stable</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Rating (ICRA)</td><td>AAA / Stable</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Export Revenue %</td><td class="mono">~25% of turnover</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Face Value</td><td class="mono">&#8377;2</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Shares Outstanding</td><td class="mono">422.5 Cr</td></tr></table>
+</div></div>
+<div class="sec">Revenue Breakdown by Product (FY26 Est.)</div>
+<div class="tw card"><table>
+<thead><tr><th>Product</th><th>Revenue Est. (Cr)</th><th>% Mix</th><th>Key Driver</th></tr></thead>
+<tbody>
+<tr><td>Zinc (LME-linked)</td><td class="mono">&#8377;22,000</td><td class="mono">~54%</td><td>LME price + 1,100 KT mined metal production</td></tr>
+<tr><td>Silver</td><td class="mono">&#8377;10,000+</td><td class="mono">~25%</td><td>Silver prices up 72% YoY in Dec Q; major earnings driver in FY26</td></tr>
+<tr><td>Lead</td><td class="mono">&#8377;5,500</td><td class="mono">~13%</td><td>Byproduct of zinc mining; LME lead price linked</td></tr>
+<tr><td>Other (Cadmium, Acid, Power)</td><td class="mono">&#8377;3,300</td><td class="mono">~8%</td><td>Sulphuric acid, cadmium, surplus power sales</td></tr>
+</tbody>
+</table></div>
+<div class="sec">Recent Milestones (12 Months)</div>
+<div class="tl">
+<div class="ti"><div class="td2"></div><div class="tdate">Apr 2026</div><div class="ttl">Q4 FY26 Record Results — PAT &#8377;5,033 Cr (+68% YoY); Revenue &#8377;13,544 Cr (+49%)</div><div class="tbody">Best quarter ever. EBITDA margin 57%. Silver revenues nearly tripled. FY26 full-year PAT &#8377;13,832 Cr — all-time record.</div></div>
+<div class="ti"><div class="td2"></div><div class="tdate">Apr 2026</div><div class="ttl">First FY27 Interim Dividend &#8377;11/share declared (Record: Apr 30, 2026)</div><div class="tbody">&#8377;4,648 Cr total payout. 10% increase vs FY26. Signals management confidence in FY27.</div></div>
+<div class="ti"><div class="td2"></div><div class="tdate">Mar 2026</div><div class="ttl">Promoter pledge — DTD encumbers 50.1% HZL shares for Vedanta NCD redemption</div><div class="tbody">BSE disclosure. Major governance concern. Vedanta issued &#8377;2,575 Cr NCDs backed by HZL shares.</div></div>
+<div class="ti"><div class="td2"></div><div class="tdate">Mar 2026</div><div class="ttl">EcoZen low-carbon zinc partnership with Tata Steel (75% lower carbon)</div><div class="tbody">Green credentials improving; supply to Sahibabad plant. ESG premium potential.</div></div>
+<div class="ti"><div class="td2"></div><div class="tdate">Nov 2025</div><div class="ttl">Capacity doubling plan announced — 2 MTPA zinc by 2030</div><div class="tbody">&#8377;50,000 Cr+ long-term investment roadmap. Phased over FY26-30.</div></div>
+<div class="ti"><div class="td2"></div><div class="tdate">FY26</div><div class="ttl">Renewable energy target: 18% mix in FY26, targeting 70% by FY28</div><div class="tbody">530 MW power delivery agreement signed. &#8377;278 Cr invested as of Mar 2026.</div></div>
+</div>
+</div><div class="db">&#9888; Data sourced from public sources. Not SEBI-registered investment advice.</div></div>
+
+<!-- TAB 2: BUSINESS -->
+<div id="tab-2" class="tp"><div class="c">
+<div class="g2">
+<div class="card"><div class="sec">Revenue Mix (FY26 Est.)</div><div class="cw" style="height:240px;"><canvas id="hzPieChart"></canvas></div></div>
+<div class="card"><div class="sec">Production Track Record</div>
+<div class="tw"><table>
+<thead><tr><th>Metric</th><th>FY24</th><th>FY25</th><th class="tdhi">FY26</th><th>FY27E</th></tr></thead>
+<tbody>
+<tr><td>Mined Metal (KT)</td><td class="mono">1,020</td><td class="mono">1,078</td><td class="mono tdhi" style="color:var(--green);">1,100</td><td class="mono">1,150&#177;10</td></tr>
+<tr><td>Refined Metal (KT)</td><td class="mono">980</td><td class="mono">1,031</td><td class="mono tdhi" style="color:var(--green);">1,048</td><td class="mono">1,100&#177;10</td></tr>
+<tr><td>Silver (MT)</td><td class="mono">638</td><td class="mono">665</td><td class="mono tdhi" style="color:var(--green);">~680</td><td class="mono">680&#177;10</td></tr>
+<tr><td>Zinc COP ($/MT, ex-royalty)</td><td class="mono">1,082</td><td class="mono">1,050</td><td class="mono tdhi">~1,020</td><td class="mono">975&#8211;1,000</td></tr>
+</tbody></table></div>
+</div></div>
+<div class="sec">Competitive Moat Analysis</div>
+<div class="g2">
+<div class="card">
+<div style="display:flex;flex-direction:column;gap:12px;">
+<div style="border-left:3px solid var(--green);padding-left:11px;"><div style="font-weight:700;font-size:13px;">75% Domestic Zinc Market Share</div><div style="font-size:12px;color:var(--sec);">Quasi-monopoly in Indian zinc production. Import substitution logic — cost of importing zinc + logistics typically higher than HZL's delivered price. Structural moat.</div></div>
+<div style="border-left:3px solid var(--green);padding-left:11px;"><div style="font-weight:700;font-size:13px;">Integrated Mining + Smelting = Industry-Leading Margins</div><div style="font-size:12px;color:var(--sec);">54% EBITDA margin FY26 is exceptional globally. Integrating mine-to-metal eliminates trader/smelter margins and gives full commodity price upside.</div></div>
+<div style="border-left:3px solid var(--green);padding-left:11px;"><div style="font-weight:700;font-size:13px;">Captive Power (Zero Grid Dependency)</div><div style="font-size:12px;color:var(--sec);">Captive thermal + wind power eliminates grid dependency — critical for continuous smelting operations. Power cost advantage vs competitors.</div></div>
+<div style="border-left:3px solid var(--blue);padding-left:11px;"><div style="font-weight:700;font-size:13px;">World's Largest UG Zinc Mine (Rampura Agucha)</div><div style="font-size:12px;color:var(--sec);">Multi-decade ore reserve life. Significant barrier to entry — no new large zinc mines globally in the pipeline.</div></div>
+</div>
+</div>
+<div class="card">
+<div style="display:flex;flex-direction:column;gap:12px;">
+<div style="border-left:3px solid var(--amber);padding-left:11px;"><div style="font-weight:700;font-size:13px;">Silver — Underappreciated Byproduct Now a Major Driver</div><div style="font-size:12px;color:var(--sec);">Silver contributed ~25% of FY26 revenue but ~35%+ of profit given lower incremental cost. As silver prices rise (solar panel demand, EV electronics, AI data centres), HZL is a leveraged silver play with zinc as the stable base.</div></div>
+<div style="border-left:3px solid var(--amber);padding-left:11px;"><div style="font-weight:700;font-size:13px;">Fertiliser Plant — New Vertical (FY27)</div><div style="font-size:12px;color:var(--sec);">510 KTPA zinc-based fertiliser plant targeting Q2 FY27 commissioning. India imports large quantities of zinc sulphate — captive raw material + new demand driver.</div></div>
+<div style="border-left:3px solid var(--red);padding-left:11px;"><div style="font-weight:700;font-size:13px;">ESG / Carbon Risk</div><div style="font-size:12px;color:var(--sec);">Mining operations carry ESG risks. Renewable energy target of 70% by FY28 addresses carbon concern. EcoZen green zinc partnership with Tata Steel is positive signal for premium pricing.</div></div>
+</div>
+</div>
+</div>
+<div class="sec">Mining Assets</div>
+<div class="g3">
+<div class="card" style="padding:14px;"><div style="font-weight:700;margin-bottom:4px;font-size:13px;">Rampura Agucha (Bhilwara)</div><div style="font-size:12px;color:var(--sec);">World's largest underground zinc mine. Flagship asset. Core production driver.</div></div>
+<div class="card" style="padding:14px;"><div style="font-weight:700;margin-bottom:4px;font-size:13px;">Sindesar Khurd (Rajsamand)</div><div style="font-size:12px;color:var(--sec);">Major silver contributor. High silver-grade ore body.</div></div>
+<div class="card" style="padding:14px;"><div style="font-weight:700;margin-bottom:4px;font-size:13px;">Zawar Mines (Udaipur)</div><div style="font-size:12px;color:var(--sec);">Historic oldest mine; being upgraded. Zamindur, Mochia, Balaria sub-mines.</div></div>
+<div class="card" style="padding:14px;"><div style="font-weight:700;margin-bottom:4px;font-size:13px;">Rajpura Dariba (Rajsamand)</div><div style="font-size:12px;color:var(--sec);">Zinc-lead-silver mine. Contributes to overall production diversification.</div></div>
+<div class="card" style="padding:14px;"><div style="font-weight:700;margin-bottom:4px;font-size:13px;">Kayad (Ajmer)</div><div style="font-size:12px;color:var(--sec);">Newest mine; underground. Complements Rampura Agucha capacity.</div></div>
+<div class="card" style="padding:14px;"><div style="font-weight:700;margin-bottom:4px;font-size:13px;">Smelters (Chanderiya, Dariba, Debari)</div><div style="font-size:12px;color:var(--sec);">Three smelter complexes — largest at Chanderiya (Chittorgarh). Full integration mine-to-metal.</div></div>
+</div>
+</div><div class="db">&#9888; Data sourced from public sources. Not SEBI-registered investment advice.</div></div>
+
+<!-- TAB 3: INDUSTRY -->
+<div id="tab-3" class="tp"><div class="c">
+<div class="g3">
+<div class="kpi"><div class="kl">Global Zinc Mkt Size</div><div class="kv" style="font-size:17px;">~14 Mn MT/yr</div><div class="ks">HZL: ~5% global share</div></div>
+<div class="kpi"><div class="kl">LME Zinc (Apr 2026)</div><div class="kv" style="font-size:17px;">~$2,900/MT</div><div class="ks">Up from $2,400 trough</div></div>
+<div class="kpi"><div class="kl">Global Silver Price</div><div class="kv" style="font-size:17px;">~$32/oz</div><div class="ks">+40% YoY avg FY26</div></div>
+</div>
+<div class="sec">Peer Comparison</div>
+<div class="tw card"><table>
+<thead><tr><th>Company</th><th>Country</th><th>Zinc Prod. (KTPA)</th><th>EBITDA Margin</th><th>PE</th><th>EV/EBITDA</th><th>Note</th></tr></thead>
+<tbody>
+<tr class="tdhi"><td><strong>Hindustan Zinc</strong></td><td>India</td><td class="mono">~1,048</td><td class="mono">54%</td><td class="mono">18x</td><td class="mono">12x</td><td>Highest margins globally</td></tr>
+<tr><td>Glencore (Zinc div.)</td><td>Switzerland</td><td class="mono">~1,100</td><td class="mono">32%</td><td class="mono">---</td><td class="mono">8x</td><td>Diversified miner</td></tr>
+<tr><td>Teck Resources (Zinc)</td><td>Canada</td><td class="mono">~700</td><td class="mono">38%</td><td class="mono">---</td><td class="mono">9x</td><td>Zinc + copper mix</td></tr>
+<tr><td>Korea Zinc</td><td>Korea</td><td class="mono">~800</td><td class="mono">14%</td><td class="mono">12x</td><td class="mono">7x</td><td>Smelter only, not miner</td></tr>
+<tr><td>Vedanta (India)</td><td>India</td><td class="mono">---</td><td class="mono">---</td><td class="mono">---</td><td class="mono">---</td><td>Parent; derives value from HZL dividends</td></tr>
+</tbody></table></div>
+<div class="g2">
+<div class="card"><div class="sec">Industry Tailwinds</div>
+<div style="display:flex;flex-direction:column;gap:10px;">
+<div style="padding:9px;border-radius:6px;border-left:3px solid var(--green);background:var(--alt);"><div style="font-weight:700;font-size:13px;">Silver Supercycle — Solar + EV + AI</div><div style="font-size:12px;color:var(--sec);">Each GW of solar requires ~75 MT of silver. AI data centre cooling, EV power electronics — structural demand surge that is not fully priced in.</div></div>
+<div style="padding:9px;border-radius:6px;border-left:3px solid var(--green);background:var(--alt);"><div style="font-weight:700;font-size:13px;">Mine Supply Shortage</div><div style="font-size:12px;color:var(--sec);">Major zinc mines in Europe (Nyrstar) and Americas closing or curtailing output. Global zinc mine supply tightness expected through FY28.</div></div>
+<div style="padding:9px;border-radius:6px;border-left:3px solid var(--green);background:var(--alt);"><div style="font-weight:700;font-size:13px;">India Infrastructure Boom</div><div style="font-size:12px;color:var(--sec);">Galvanised steel demand (uses zinc) grows with India's infrastructure and real estate capex. HZL is the natural beneficiary of India's construction supercycle.</div></div>
+<div style="padding:9px;border-radius:6px;border-left:3px solid var(--green);background:var(--alt);"><div style="font-weight:700;font-size:13px;">Green Premium for Low-Carbon Zinc</div><div style="font-size:12px;color:var(--sec);">EcoZen partnership with Tata Steel positions HZL for a premium on certified low-carbon zinc as European buyers impose carbon border adjustment.</div></div>
+</div></div>
+<div class="card"><div class="sec">Industry Headwinds</div>
+<div style="display:flex;flex-direction:column;gap:10px;">
+<div style="padding:9px;border-radius:6px;border-left:3px solid var(--red);background:var(--alt);"><div style="font-weight:700;font-size:13px;">LME Zinc Price Volatility</div><div style="font-size:12px;color:var(--sec);">Zinc prices have traded between $1,800-3,200/MT in the past 5 years. HZL's earnings amplify this volatility significantly due to high fixed cost absorption.</div></div>
+<div style="padding:9px;border-radius:6px;border-left:3px solid var(--red);background:var(--alt);"><div style="font-weight:700;font-size:13px;">China Smelter Restart Risk</div><div style="font-size:12px;color:var(--sec);">Chinese zinc smelters curtailed in 2024 may restart if profitability recovers — adding to global refined zinc supply and pressuring LME prices.</div></div>
+<div style="padding:9px;border-radius:6px;border-left:3px solid var(--amber);background:var(--alt);"><div style="font-weight:700;font-size:13px;">Mining Regulatory Risk (Rajasthan)</div><div style="font-size:12px;color:var(--sec);">Mine lease renewals, royalty structures, and environmental clearances in Rajasthan are periodic risks. No immediate issue but long-term uncertainty.</div></div>
+<div style="padding:9px;border-radius:6px;border-left:3px solid var(--amber);background:var(--alt);"><div style="font-weight:700;font-size:13px;">USD/INR Currency Risk</div><div style="font-size:12px;color:var(--sec);">~25% of revenue is export-linked to LME USD prices. INR appreciation reduces rupee-equivalent realisation. Partially natural hedge as ore stays in India.</div></div>
+</div></div></div>
+</div><div class="db">&#9888; Data sourced from public sources. Not SEBI-registered investment advice.</div></div>
+
+<!-- TAB 4: FINANCIALS -->
+<div id="tab-4" class="tp"><div class="c">
+<div class="sec">P&amp;L — Annual (&#8377; Crores) | Standalone FY14&#8211;FY25; FY26 from Q4 filing</div>
+<div class="tw card"><table>
+<thead><tr><th>Metric</th><th>FY16</th><th>FY17</th><th>FY18</th><th>FY19</th><th>FY20</th><th>FY21</th><th>FY22</th><th>FY23</th><th>FY24</th><th>FY25</th><th class="tdhi">FY26</th></tr></thead>
+<tbody>
+<tr><td><strong>Revenue</strong></td><td class="mono">14,181</td><td class="mono">17,273</td><td class="mono">22,082</td><td class="mono">21,118</td><td class="mono">18,561</td><td class="mono">22,629</td><td class="mono">29,440</td><td class="mono">34,098</td><td class="mono">28,934</td><td class="mono">33,969</td><td class="mono tdhi" style="color:var(--green);">40,844</td></tr>
+<tr><td><strong>EBITDA</strong></td><td class="mono">6,258</td><td class="mono">9,739</td><td class="mono">12,270</td><td class="mono">10,670</td><td class="mono">8,870</td><td class="mono">11,672</td><td class="mono">16,226</td><td class="mono">17,521</td><td class="mono">13,681</td><td class="mono">17,339</td><td class="mono tdhi" style="color:var(--green);">22,162</td></tr>
+<tr><td><strong>EBITDA%</strong></td><td class="mono">44%</td><td class="mono">56%</td><td class="mono">56%</td><td class="mono">51%</td><td class="mono">48%</td><td class="mono">52%</td><td class="mono">55%</td><td class="mono">51%</td><td class="mono">47%</td><td class="mono">51%</td><td class="mono tdhi" style="color:var(--green);">54%</td></tr>
+<tr><td><strong>PAT</strong></td><td class="mono">8,175</td><td class="mono">8,316</td><td class="mono">9,276</td><td class="mono">7,956</td><td class="mono">6,805</td><td class="mono">7,980</td><td class="mono">9,630</td><td class="mono">10,520</td><td class="mono">7,787</td><td class="mono">10,279</td><td class="mono tdhi" style="color:var(--green);">13,832</td></tr>
+<tr><td><strong>EPS (&#8377;)</strong></td><td class="mono">19.4</td><td class="mono">19.7</td><td class="mono">21.9</td><td class="mono">18.8</td><td class="mono">16.1</td><td class="mono">18.9</td><td class="mono">22.8</td><td class="mono">24.9</td><td class="mono">18.4</td><td class="mono">24.3</td><td class="mono tdhi" style="color:var(--green);">32.7</td></tr>
+<tr><td><strong>Div. Payout%</strong></td><td class="mono">144%</td><td class="mono">149%</td><td class="mono">36%</td><td class="mono">106%</td><td class="mono">102%</td><td class="mono">113%</td><td class="mono">79%</td><td class="mono">303%</td><td class="mono">71%</td><td class="mono">119%</td><td class="mono tdhi">---</td></tr>
+</tbody></table></div>
+<div class="g2" style="margin-top:14px;">
+<div class="card"><div class="sec">Revenue &amp; PAT Trend</div><div class="cw" style="height:240px;"><canvas id="hzRevPatChart"></canvas></div></div>
+<div class="card"><div class="sec">EBITDA Margin Trend</div><div class="cw" style="height:240px;"><canvas id="hzMarginChart"></canvas></div></div>
+</div>
+<div class="sec">Balance Sheet — Annual (&#8377; Crores)</div>
+<div class="tw card"><table>
+<thead><tr><th>Metric</th><th>FY20</th><th>FY21</th><th>FY22</th><th>FY23</th><th>FY24</th><th>FY25</th><th class="tdhi">FY26</th></tr></thead>
+<tbody>
+<tr><td>Equity Capital</td><td class="mono">845</td><td class="mono">845</td><td class="mono">845</td><td class="mono">845</td><td class="mono">845</td><td class="mono">845</td><td class="mono tdhi">845</td></tr>
+<tr><td>Reserves</td><td class="mono">39,465</td><td class="mono">31,468</td><td class="mono">33,437</td><td class="mono">12,097</td><td class="mono">14,388</td><td class="mono">12,445</td><td class="mono tdhi" style="color:var(--green);">22,629</td></tr>
+<tr><td>Borrowings</td><td class="mono">611</td><td class="mono">7,201</td><td class="mono">2,844</td><td class="mono">11,881</td><td class="mono">8,722</td><td class="mono">10,964</td><td class="mono tdhi">---</td></tr>
+<tr><td>Fixed Assets</td><td class="mono">16,469</td><td class="mono">16,808</td><td class="mono">17,396</td><td class="mono">17,620</td><td class="mono">18,055</td><td class="mono">18,488</td><td class="mono tdhi">---</td></tr>
+<tr><td>CWIP</td><td class="mono">2,489</td><td class="mono">1,922</td><td class="mono">2,075</td><td class="mono">2,107</td><td class="mono">1,529</td><td class="mono">2,552</td><td class="mono tdhi">---</td></tr>
+<tr><td>Net Worth</td><td class="mono">40,310</td><td class="mono">32,313</td><td class="mono">34,282</td><td class="mono">12,942</td><td class="mono">15,233</td><td class="mono">13,290</td><td class="mono tdhi" style="color:var(--green);">23,474</td></tr>
+</tbody></table></div>
+<div class="sec">Cash Flow — Annual (&#8377; Crores)</div>
+<div class="tw card"><table>
+<thead><tr><th>Metric</th><th>FY20</th><th>FY21</th><th>FY22</th><th>FY23</th><th>FY24</th><th class="tdhi">FY25</th></tr></thead>
+<tbody>
+<tr><td>CFO</td><td class="mono">6,621</td><td class="mono">10,567</td><td class="mono">12,691</td><td class="mono">15,166</td><td class="mono">13,343</td><td class="mono tdhi" style="color:var(--green);">14,127</td></tr>
+<tr><td>CFI</td><td class="mono">-2,648</td><td class="mono">-2,435</td><td class="mono">846</td><td class="mono">6,525</td><td class="mono">-3,405</td><td class="mono tdhi">-2,658</td></tr>
+<tr><td>CFF (incl. dividends)</td><td class="mono">-2,098</td><td class="mono">-9,697</td><td class="mono">-12,258</td><td class="mono">-23,224</td><td class="mono">-9,946</td><td class="mono tdhi">-11,426</td></tr>
+<tr><td>FCF FY26</td><td class="mono">---</td><td class="mono">---</td><td class="mono">---</td><td class="mono">---</td><td class="mono">---</td><td class="mono tdhi" style="color:var(--green);">&#8377;13,337 Cr (FY26 filing)</td></tr>
+</tbody></table></div>
+<div class="sec">Quarterly Results (&#8377; Crores)</div>
+<div class="tw card"><table>
+<thead><tr><th>Metric</th><th>Jun 24</th><th>Sep 24</th><th>Dec 24</th><th>Mar 25</th><th>Jun 25</th><th>Sep 25</th><th>Dec 25</th><th class="tdhi">Mar 26</th></tr></thead>
+<tbody>
+<tr><td><strong>Revenue</strong></td><td class="mono">8,130</td><td class="mono">8,242</td><td class="mono">8,556</td><td class="mono">9,041</td><td class="mono">7,723</td><td class="mono">8,525</td><td class="mono">10,922</td><td class="mono tdhi" style="color:var(--green);">13,544</td></tr>
+<tr><td><strong>EBITDA%</strong></td><td class="mono">49%</td><td class="mono">50%</td><td class="mono">52%</td><td class="mono">53%</td><td class="mono">49%</td><td class="mono">52%</td><td class="mono">55%</td><td class="mono tdhi" style="color:var(--green);">57%</td></tr>
+<tr><td><strong>PAT</strong></td><td class="mono">2,358</td><td class="mono">2,298</td><td class="mono">2,647</td><td class="mono">2,976</td><td class="mono">2,204</td><td class="mono">2,632</td><td class="mono">3,879</td><td class="mono tdhi" style="color:var(--green);">5,033</td></tr>
+<tr><td><strong>EPS (&#8377;)</strong></td><td class="mono">5.58</td><td class="mono">5.44</td><td class="mono">6.26</td><td class="mono">7.04</td><td class="mono">5.22</td><td class="mono">6.23</td><td class="mono">9.18</td><td class="mono tdhi" style="color:var(--green);">11.91</td></tr>
+</tbody></table></div>
+</div><div class="db">&#9888; Data sourced from public sources. Not SEBI-registered investment advice.</div></div>
+
+<!-- TAB 5: GROWTH -->
+<div id="tab-5" class="tp"><div class="c">
+<div class="sec">CAGR Summary</div>
+<div class="tw card"><table>
+<thead><tr><th>Metric</th><th>3Y CAGR (FY23-26)</th><th>5Y CAGR (FY21-26)</th><th>10Y CAGR (FY16-26)</th><th>FY26 YoY</th></tr></thead>
+<tbody>
+<tr><td>Revenue</td><td class="mono" style="color:var(--green);">+6%</td><td class="mono" style="color:var(--green);">+13%</td><td class="mono" style="color:var(--green);">+11%</td><td class="mono" style="color:var(--green);">+20%</td></tr>
+<tr><td>PAT</td><td class="mono" style="color:var(--green);">+10%</td><td class="mono" style="color:var(--green);">+12%</td><td class="mono" style="color:var(--green);">+5%</td><td class="mono" style="color:var(--green);">+35%</td></tr>
+<tr><td>EPS</td><td class="mono" style="color:var(--green);">+10%</td><td class="mono" style="color:var(--green);">+12%</td><td class="mono" style="color:var(--green);">+5%</td><td class="mono" style="color:var(--green);">+35%</td></tr>
+<tr><td>Stock Price</td><td class="mono" style="color:var(--green);">+20% (3Y)</td><td class="mono" style="color:var(--green);">+13% (5Y)</td><td class="mono" style="color:var(--green);">+12% (10Y)</td><td class="mono" style="color:var(--green);">+23% (1Y)</td></tr>
+</tbody></table></div>
+<div class="sec">Growth Triggers</div>
+<div class="tc hi"><div style="font-weight:700;font-size:14px;margin-bottom:6px;display:flex;align-items:center;gap:8px;"><span class="badge bh">HIGH</span>Silver Demand Supercycle — Solar, EV, AI</div>
+<div style="font-size:13px;color:var(--sec);margin-bottom:8px;">Each GW of solar capacity requires approximately 75 MT of silver for photovoltaic cells. Global solar installations are targeting 1,000+ GW annually by 2030. EV power electronics, 5G infrastructure, and AI cooling systems add structural demand layers. HZL is India's only primary silver producer and among the top 5 globally — there is no substitute investment for pure-play Indian silver exposure.</div>
+<div style="font-size:12px;color:var(--green);font-weight:600;">&#9650; Each 10% rise in silver price adds ~&#8377;1,000 Cr to HZL's annual PAT at current volumes.</div>
+<div style="font-size:12px;color:var(--red);margin-top:4px;">&#9660; Silver is notoriously volatile — industrial demand + speculative demand can reverse sharply as seen in 2011-12 crash.</div>
+</div>
+<div class="tc hi"><div style="font-weight:700;font-size:14px;margin-bottom:6px;display:flex;align-items:center;gap:8px;"><span class="badge bh">HIGH</span>Volume Growth — 1.1 to 2 MTPA by 2030</div>
+<div style="font-size:13px;color:var(--sec);margin-bottom:8px;">HZL's plan to double mining capacity from ~1.1 MTPA to 2 MTPA by 2030 is the most significant fundamental growth driver. $500-600M capex in FY27 alone. At 2 MTPA production, even at current zinc prices, revenue could reach &#8377;70,000-80,000 Cr. This decouples earnings growth from commodity price cycles and makes HZL a volume-growth story.</div>
+<div style="font-size:12px;color:var(--green);font-weight:600;">&#9650; Revenue could double from FY26 levels by FY30 on volume alone if zinc prices hold.</div>
+<div style="font-size:12px;color:var(--red);margin-top:4px;">&#9660; Large capex programme needs execution without cost overruns; mining expansion faces geological, regulatory, and environmental approval risks.</div>
+</div>
+<div class="tc med"><div style="font-weight:700;font-size:14px;margin-bottom:6px;display:flex;align-items:center;gap:8px;"><span class="badge bm">MEDIUM</span>Fertiliser Plant — New Revenue Vertical (FY27 Q2)</div>
+<div style="font-size:13px;color:var(--sec);margin-bottom:8px;">510 KTPA zinc-sulphate-based fertiliser plant targeting commissioning in Q2 FY27. India imports significant volumes of zinc sulphate (micronutrient fertiliser) — HZL has captive zinc raw material advantage. First-mover in value-added zinc downstream.</div>
+<div style="font-size:12px;color:var(--green);font-weight:600;">&#9650; Estimated &#8377;2,000-3,000 Cr additional revenue at full capacity. Higher margin than raw metal sales.</div>
+<div style="font-size:12px;color:var(--red);margin-top:4px;">&#9660; Commissioning delays are common; fertiliser market has its own pricing dynamics; regulatory approvals still pending.</div>
+</div>
+<div class="tc med"><div style="font-weight:700;font-size:14px;margin-bottom:6px;display:flex;align-items:center;gap:8px;"><span class="badge bm">MEDIUM</span>Cost Reduction — Zinc COP Towards $975/MT</div>
+<div style="font-size:13px;color:var(--sec);margin-bottom:8px;">FY27 cost of production guidance &#36;975-1,000/MT (vs &#36;1,020 in FY26 and &#36;1,082 in FY24). Declining COP driven by renewable energy shift (cuts power costs), better grades at Rampura Agucha, and automation. Each &#36;25/MT reduction in COP = ~&#8377;900 Cr PAT improvement.</div>
+<div style="font-size:12px;color:var(--green);font-weight:600;">&#9650; If COP reaches &#36;900/MT by FY28, HZL's margin advantage vs global peers widens significantly.</div>
+<div style="font-size:12px;color:var(--red);margin-top:4px;">&#9660; Wage inflation, fuel costs, and lower ore grades at aging mines are structural headwinds to COP reduction.</div>
+</div>
+<div class="tc opt"><div style="font-weight:700;font-size:14px;margin-bottom:6px;display:flex;align-items:center;gap:8px;"><span class="badge bo">OPTIONALITY</span>Government Divestment — Float Increase</div>
+<div style="font-size:13px;color:var(--sec);margin-bottom:8px;">GoI holds 27.9% of HZL. Any government decision to reduce stake (either through OFS or strategic sale) would significantly increase free float, improve liquidity, and potentially trigger index inclusion weight increases — benefiting long-term holders.</div>
+<div style="font-size:12px;color:var(--green);font-weight:600;">&#9650; Pure optionality — no near-term catalysts identified. Long-term positive if materialised.</div>
+<div style="font-size:12px;color:var(--red);margin-top:4px;">&#9660; India's track record of minority divestments in PSU holdings is mixed; not a base case assumption.</div>
+</div>
+</div><div class="db">&#9888; Data sourced from public sources. Not SEBI-registered investment advice.</div></div>
+
+<!-- TAB 6: FORENSICS -->
+<div id="tab-6" class="tp"><div class="c">
+<div class="g2">
+<div class="card"><div class="sec">Auditor &amp; Rating</div>
+<table>
+<tr><td style="color:var(--muted);font-size:12px;">Auditor Opinion</td><td>Unmodified (FY26) — auditors signed off without qualification</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Short-Seller Allegations</td><td style="color:var(--amber);">Addressed — management called baseless; auditors concurred</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">CRISIL Rating</td><td>AAA / Stable (Oct 2025)</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">ICRA Rating</td><td>AAA / Stable (Jan 2026)</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Rating trend</td><td style="color:var(--green);">Stable at AAA — highest possible</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">CFO FY25</td><td class="mono" style="color:var(--green);">&#8377;14,127 Cr (strong)</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">FCF FY26</td><td class="mono" style="color:var(--green);">&#8377;13,337 Cr (record)</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">CFO / PAT</td><td class="mono" style="color:var(--green);">~1.37x — excellent cash conversion</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Net Debt / EBITDA</td><td class="mono">Improved to 0.36x (Mar 2026 vs 0.80x Mar 2025)</td></tr>
+</table>
+</div>
+<div class="card"><div class="sec">Overall Forensic Verdict</div>
+<div style="text-align:center;padding:14px 0;"><span class="badge bm" style="font-size:15px;padding:8px 22px;">&#9888; AMBER FLAGS</span></div>
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+<div style="display:flex;gap:8px;"><span style="color:var(--red);font-size:15px;flex-shrink:0;">&#9888;</span><div style="font-size:13px;"><strong>Promoter Pledge:</strong> DTD (Vedanta entity) has encumbered 50.1% of HZL shares for NCD redemption. &#8377;2,575 Cr NCDs issued Mar 2026. If Vedanta faces group liquidity stress, HZL shares could be sold — stock overhang risk.</div></div>
+<div style="display:flex;gap:8px;"><span style="color:var(--red);font-size:15px;flex-shrink:0;">&#9888;</span><div style="font-size:13px;"><strong>Dividend Drain:</strong> HZL has historically paid &gt;100% of PAT as dividends (FY23: 303% payout!). Primary beneficiary is Vedanta group. Cash stays within conglomerate, not retained for HZL's own growth capital.</div></div>
+<div style="display:flex;gap:8px;"><span style="color:var(--amber);font-size:15px;flex-shrink:0;">&#9888;</span><div style="font-size:13px;"><strong>Short-Seller Allegations:</strong> Vedanta group (including HZL) faced short-seller allegations. Auditors signed off without qualification in FY26 AR — a positive. Management denies all allegations. Monitor for regulatory developments.</div></div>
+<div style="display:flex;gap:8px;"><span style="color:var(--green);font-size:15px;flex-shrink:0;">&#10003;</span><div style="font-size:13px;"><strong>AAA Rated:</strong> Both CRISIL and ICRA maintain AAA/Stable — highest rating. Indicates strong financials, low credit risk, excellent debt-service capacity.</div></div>
+<div style="display:flex;gap:8px;"><span style="color:var(--green);font-size:15px;flex-shrink:0;">&#10003;</span><div style="font-size:13px;"><strong>Excellent Cash Generation:</strong> CFO consistently &#8377;13,000-15,000 Cr annually. FCF positive in every year. Cash conversion ratio &gt;1x. No working capital stress.</div></div>
+<div style="display:flex;gap:8px;"><span style="color:var(--green);font-size:15px;flex-shrink:0;">&#10003;</span><div style="font-size:13px;"><strong>Government Stakeholder:</strong> Government of India holds 27.9% — acts as a governance anchor and prevents any drastic promoter decisions that could harm minority shareholders.</div></div>
+</div></div></div>
+<div class="sec">Related Party &amp; Key Concerns</div>
+<div class="tw card"><table>
+<thead><tr><th>Item</th><th>Detail</th><th>Risk Level</th><th>Assessment</th></tr></thead>
+<tbody>
+<tr><td>Promoter Pledge (DTD)</td><td>50.1% HZL shares pledged for Vedanta NCD redemption (&#8377;2,575 Cr)</td><td><span class="badge bh">HIGH</span></td><td>Largest concern. Monitor Vedanta group liquidity quarterly.</td></tr>
+<tr><td>Dividend Policy (Group Benefit)</td><td>HZL pays &gt;100% PAT as dividends; Vedanta gets ~65% of every dividend</td><td><span class="badge bm">MEDIUM</span></td><td>Limits retained capital for HZL growth. Conflict of interest but disclosed.</td></tr>
+<tr><td>Short-seller Allegations</td><td>Against Vedanta group entities; HZL included</td><td><span class="badge bm">MEDIUM</span></td><td>Auditors unqualified. Management denies. Watch regulatory response.</td></tr>
+<tr><td>Intra-group Transactions</td><td>Power supply, shared services with Vedanta group entities</td><td><span class="badge bl">LOW</span></td><td>Disclosed in RPT disclosures; arm's length pricing claimed.</td></tr>
+</tbody></table></div>
+</div><div class="db">&#9888; Data sourced from public sources. Not SEBI-registered investment advice.</div></div>
+
+<!-- TAB 7: VALUATION -->
+<div id="tab-7" class="tp"><div class="c">
+<div class="sec">PE Band Analysis</div>
+<div class="card">
+<div class="cw" style="height:240px;"><canvas id="hzPEChart"></canvas></div>
+<div class="g4" style="margin-top:14px;">
+<div style="text-align:center;padding:9px;border-radius:6px;background:var(--alt);"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;">Historical Min</div><div style="font-size:20px;font-weight:700;font-family:'Courier New',monospace;">10x</div><div style="font-size:11px;color:var(--muted);">(FY20 commodity trough)</div></div>
+<div style="text-align:center;padding:9px;border-radius:6px;background:var(--alt);"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;">5Y Avg PE</div><div style="font-size:20px;font-weight:700;font-family:'Courier New',monospace;">16x</div><div style="font-size:11px;color:var(--muted);">(FY21-26)</div></div>
+<div style="text-align:center;padding:9px;border-radius:6px;background:var(--hi);"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;">Current PE</div><div style="font-size:20px;font-weight:700;font-family:'Courier New',monospace;color:var(--orange);">18x</div><div style="font-size:11px;color:var(--muted);">(FY26 EPS &#8377;32.7)</div></div>
+<div style="text-align:center;padding:9px;border-radius:6px;background:var(--alt);"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;">Peak PE</div><div style="font-size:20px;font-weight:700;font-family:'Courier New',monospace;">24x</div><div style="font-size:11px;color:var(--muted);">(Commodity peak 2022)</div></div>
+</div></div>
+<div class="sec">Bear / Base / Bull Valuation Scenarios</div>
+<div class="tw card"><table>
+<thead><tr><th>Scenario</th><th>LME Zinc</th><th>Silver Price</th><th>FY27E PAT</th><th>FY27E EPS</th><th>PE Assumption</th><th>Target Price</th><th>Upside/Downside</th></tr></thead>
+<tbody>
+<tr><td style="color:var(--red);font-weight:700;">Bear</td><td class="mono">$2,200/MT</td><td class="mono">$24/oz</td><td class="mono">&#8377;8,500 Cr</td><td class="mono">&#8377;20.1</td><td class="mono">12x</td><td class="mono" style="color:var(--red);">&#8377;241</td><td class="mono" style="color:var(--red);">-59%</td></tr>
+<tr><td style="color:var(--amber);font-weight:700;">Base</td><td class="mono">$2,800/MT</td><td class="mono">$30/oz</td><td class="mono">&#8377;14,000 Cr</td><td class="mono">&#8377;33.1</td><td class="mono">17x</td><td class="mono" style="color:var(--amber);">&#8377;563</td><td class="mono" style="color:var(--amber);">-4%</td></tr>
+<tr><td style="color:var(--green);font-weight:700;">Bull</td><td class="mono">$3,200/MT</td><td class="mono">$40/oz</td><td class="mono">&#8377;18,000 Cr</td><td class="mono">&#8377;42.6</td><td class="mono">20x</td><td class="mono" style="color:var(--green);">&#8377;852</td><td class="mono" style="color:var(--green);">+45%</td></tr>
+</tbody></table></div>
+<div class="card" style="margin-top:14px;"><div class="sec">Sector Premium Framework</div>
+<div style="font-size:14px;line-height:1.7;">
+<p style="margin-bottom:10px;"><strong>Why HZL deserves a mid-cycle premium:</strong> 54% EBITDA margin is world-class. 75% domestic market share is a structural moat. AAA-rated with &#8377;13,337 Cr FCF. These justify a premium to historical average PE of 16x — hence base case at 17x.</p>
+<p style="margin-bottom:10px;"><strong>Why it doesn't deserve a high-cycle PE:</strong> At current record earnings (&#8377;32.7 EPS), the stock at 18x already implies commodity prices remain elevated. Bear case scenario shows ~60% downside — this asymmetric risk is the key valuation concern.</p>
+<p><strong>The silver optionality:</strong> Market is still pricing HZL primarily as a zinc company. If the market re-rates it as a zinc+silver company (like precious metal miners which trade at 20-25x even in down cycles), there is meaningful upside beyond the base case.</p>
+</div></div>
+</div><div class="db">&#9888; Data sourced from public sources. Not SEBI-registered investment advice.</div></div>
+
+<!-- TAB 8: THESIS -->
+<div id="tab-8" class="tp"><div class="c">
+<div class="card" style="margin-bottom:18px;"><div class="sec">Investment Thesis</div>
+<div style="font-size:14px;line-height:1.8;">
+<p style="margin-bottom:14px;"><strong>Why Hindustan Zinc?</strong> HZL is India's only integrated zinc-lead-silver producer — a resource company with a structural domestic monopoly. It controls 75% of India's primary zinc supply and is among the top 3 global silver producers. This is not a cyclical trading call; it is a multi-decade resource asset with irreplaceable mines, growing production volumes, and an embedded silver call option that the market has only recently begun to price.</p>
+<p style="margin-bottom:14px;"><strong>Why Now?</strong> FY26 delivered record earnings driven by both volume (1,100 KT mined metal) and price (silver up 40% avg YoY). The investment thesis has two independent pillars: (1) zinc prices supported by global mine supply tightness as European and Americas mines curtail, while India's construction-led zinc demand grows 7-10% annually; and (2) silver demand from the energy transition — solar, EVs, AI — creating structural demand growth that is still in early innings. HZL benefits from both simultaneously at near-zero incremental cost for silver (it comes out of the same ore).</p>
+<p style="margin-bottom:14px;"><strong>What Is the Market Missing?</strong> The market still values HZL primarily as a zinc company at 18x earnings. Silver contributed ~25% of revenue in FY26 but closer to 35%+ of PAT due to lower marginal cost. Comparable silver streaming companies trade at 25-35x earnings. As silver's contribution to HZL's profit mix rises (targeting 680 MT FY27 and growing with volume expansion), the market will be forced to re-value HZL using a blended zinc+silver framework — implying a higher sustainable PE band.</p>
+<p><strong>The Constraint:</strong> The promoter (Vedanta) structure is the investment's biggest governance risk. DTD's pledge of 50.1% of HZL shares creates a Damocles sword — if Vedanta group faces refinancing stress, HZL shares could be subject to forced selling regardless of fundamentals. This alone prevents a higher conviction rating.</p>
+</div></div>
+<div class="sec">Key Monitorables</div>
+<div class="card">
+<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:8px;padding:8px 0;border-bottom:2px solid var(--sep);font-weight:700;font-size:11px;text-transform:uppercase;color:var(--muted);">
+<div>Metric</div><div>Target</div><div>Frequency</div><div>Red Flag</div></div>
+<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--sep);font-size:13px;"><div><strong>LME Zinc Price</strong></div><div class="mono">&gt;$2,400/MT</div><div>Monthly</div><div style="color:var(--red);">Below $2,000/MT sustained</div></div>
+<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--sep);font-size:13px;"><div><strong>Silver Price</strong></div><div class="mono">&gt;$28/oz</div><div>Monthly</div><div style="color:var(--red);">Below $22/oz sustained</div></div>
+<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--sep);font-size:13px;"><div><strong>Mined Metal Production</strong></div><div class="mono">&gt;1,100 KT</div><div>Quarterly</div><div style="color:var(--red);">Below 1,000 KT (operational issue)</div></div>
+<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--sep);font-size:13px;"><div><strong>Vedanta Pledge Status</strong></div><div class="mono">No increase</div><div>Quarterly</div><div style="color:var(--red);">Any forced selling of pledged shares</div></div>
+<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--sep);font-size:13px;"><div><strong>Zinc COP ($/MT)</strong></div><div class="mono">&lt;$1,025</div><div>Quarterly</div><div style="color:var(--red);">Above $1,100/MT (margins compress)</div></div>
+<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:8px;padding:9px 0;font-size:13px;"><div><strong>Fertiliser Plant Commissioning</strong></div><div class="mono">Q2 FY27</div><div>Quarterly</div><div style="color:var(--red);">Delay beyond Q4 FY27</div></div>
+</div>
+<div style="text-align:center;margin-top:22px;"><span class="bacc" style="font-size:16px;padding:10px 28px;border-radius:30px;">ACCUMULATE &mdash; 7/10 Conviction &mdash; Base Target &#8377;563&#8211;680</span></div>
+</div><div class="db">&#9888; Data sourced from public sources. Not SEBI-registered investment advice.</div></div>
+
+<!-- TAB 9: RISKS -->
+<div id="tab-9" class="tp"><div class="c">
+<div class="sec">Risk Matrix</div>
+<div class="tw card"><table>
+<thead><tr><th>Risk</th><th>Category</th><th>Prob.</th><th>Impact</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td><strong>LME Zinc price correction (-30%)</strong></td><td>Commodity</td><td><span class="badge bm">MED</span></td><td><span class="badge bh">HIGH</span></td><td>Volume growth partially offsets. Cost reduction provides buffer.</td></tr>
+<tr><td><strong>Silver price reversal</strong></td><td>Commodity</td><td><span class="badge bm">MED</span></td><td><span class="badge bh">HIGH</span></td><td>Silver is structurally demanded; near-term correction possible but structural floor rising.</td></tr>
+<tr><td><strong>Vedanta pledge forced selling</strong></td><td>Governance</td><td><span class="badge bl">LOW</span></td><td><span class="badge bh">HIGH</span></td><td>Government of India as co-promoter limits extreme action; but watch Vedanta group debt.</td></tr>
+<tr><td><strong>Mine reserve exhaustion</strong></td><td>Operational</td><td><span class="badge bl">LOW</span></td><td><span class="badge bh">HIGH</span></td><td>Current reserve life &gt;25 years. Ongoing exploration adds resources. Long-term risk.</td></tr>
+<tr><td><strong>Regulatory / Royalty changes</strong></td><td>Regulatory</td><td><span class="badge bm">MED</span></td><td><span class="badge bm">MED</span></td><td>Long-term mine leases with state government; periodic renegotiation risk.</td></tr>
+<tr><td><strong>China smelter restart (zinc supply)</strong></td><td>Macro</td><td><span class="badge bm">MED</span></td><td><span class="badge bm">MED</span></td><td>Indian domestic demand absorbs most HZL production; export exposure limited.</td></tr>
+<tr><td><strong>Short-seller allegations escalate</strong></td><td>Governance</td><td><span class="badge bl">LOW</span></td><td><span class="badge bm">MED</span></td><td>Auditors unqualified. Management denies. Watch SEBI/regulatory response.</td></tr>
+<tr><td><strong>Fertiliser plant delays / capex overrun</strong></td><td>Execution</td><td><span class="badge bm">MED</span></td><td><span class="badge bl">LOW</span></td><td>Optionality item — base case not dependent on fertiliser revenues.</td></tr>
+</tbody></table></div>
+<div class="g2" style="margin-top:14px;">
+<div class="card"><div class="sec">Probability x Impact Heatmap</div>
+<div class="hg">
+<div class="hc hl">L&#215;L</div><div class="hc hm">L&#215;M</div><div class="hc hm">L&#215;H</div>
+<div class="hc hm">M&#215;L</div><div class="hc hm">M&#215;M</div><div class="hc hhi">M&#215;H</div>
+<div class="hc hm">H&#215;L</div><div class="hc hhi">H&#215;M</div><div class="hc hhi">H&#215;H</div>
+</div>
+<div style="margin-top:12px;font-size:12px;color:var(--muted);">&#128308; Critical: Zinc price -30% + Vedanta pledge selling<br>&#128993; Watch: Silver reversal + regulatory changes<br>&#128994; Low: Mine depletion + capex overruns</div>
+</div>
+<div class="card"><div class="sec">Top Risk Deep Dives</div>
+<div style="display:flex;flex-direction:column;gap:14px;">
+<div><div style="font-weight:700;font-size:13px;color:var(--red);">1. Commodity Price — The Dominant Risk</div><div style="font-size:12px;color:var(--sec);margin-top:4px;">HZL's earnings are essentially a leveraged bet on LME zinc + silver prices. At 54% EBITDA margin with high fixed costs, a 20% drop in zinc price reduces EBITDA by ~35% and PAT by 40-50%. The bear case scenario shows stock at &#8377;241 — a 59% decline from current. This asymmetry means position sizing is critical.</div></div>
+<div><div style="font-weight:700;font-size:13px;color:var(--amber);">2. Vedanta Pledge Overhang</div><div style="font-size:12px;color:var(--sec);margin-top:4px;">DTD (Vedanta entity) has pledged 50.1% of HZL shares to secure NCD holders. If Vedanta group's consolidated debt exceeds its refinancing capacity and NCD holders enforce security, HZL shares could be sold in the market regardless of HZL's own strong fundamentals. Government of India's 27.9% stake provides partial protection — GoI would likely intervene in any extreme scenario.</div></div>
+<div><div style="font-weight:700;font-size:13px;color:var(--amber);">3. Dividend Extraction — Limits Own Growth Capital</div><div style="font-size:12px;color:var(--sec);margin-top:4px;">HZL has paid over 100% of PAT in dividends in multiple years (FY23: 303%!), draining cash reserves and forcing the company to borrow for capex. This means HZL's own expansion programme is partly debt-funded despite being hugely profitable — an unusual governance feature driven by Vedanta's need for cash.</div></div>
+</div></div></div>
+</div><div class="db">&#9888; Data sourced from public sources. Not SEBI-registered investment advice.</div></div>
+
+<!-- TAB 10: CONCALL -->
+<div id="tab-10" class="tp"><div class="c">
+<div class="cc">
+<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+<span style="font-weight:700;font-size:14px;">Q4 FY26 Concall</span>
+<span style="color:var(--muted);font-size:12px;">April 24, 2026</span>
+<span class="badge bl">CONFIDENT</span>
+</div>
+<div class="sec">Key Guidance Points</div>
+<div class="tw"><table>
+<thead><tr><th>Metric</th><th>Q4 FY26 Actual / Guidance</th><th>Assessment</th></tr></thead>
+<tbody>
+<tr><td>FY26 Revenue</td><td class="mono">&#8377;40,844 Cr (+20% YoY)</td><td style="color:var(--green);">&#10003; Record high</td></tr>
+<tr><td>FY26 PAT</td><td class="mono">&#8377;13,832 Cr (+34% YoY)</td><td style="color:var(--green);">&#10003; All-time record</td></tr>
+<tr><td>Q4 FY26 EBITDA Margin</td><td class="mono">57%</td><td style="color:var(--green);">&#10003; Highest ever quarterly</td></tr>
+<tr><td>FY27 Mined Metal Guidance</td><td class="mono">1,150 KT &#177;10 KT</td><td style="color:var(--green);">&#10003; +5% volume growth</td></tr>
+<tr><td>FY27 Silver Guidance</td><td class="mono">680 MT &#177;10 MT</td><td style="color:var(--amber);">&#8594; Flat YoY</td></tr>
+<tr><td>FY27 Zinc COP (ex-royalty)</td><td class="mono">$975&#8211;1,000/MT</td><td style="color:var(--green);">&#10003; Declining cost trajectory</td></tr>
+<tr><td>FY27 Growth Capex</td><td class="mono">$500&#8211;600M</td><td style="color:var(--amber);">&#8594; Heavy investment phase</td></tr>
+<tr><td>Fertiliser Plant Timeline</td><td class="mono">Q2 FY27 commissioning</td><td style="color:var(--amber);">&#8594; Watch for delays</td></tr>
+<tr><td>Renewable Energy Mix</td><td class="mono">18% in FY26 &#8594; 30&#8211;35% FY27 target</td><td style="color:var(--green);">&#10003; Accelerating</td></tr>
+<tr><td>FY27 Interim Dividend (declared)</td><td class="mono">&#8377;11/share (record date Apr 30, 2026)</td><td style="color:var(--green);">&#10003; 10% increase YoY</td></tr>
+</tbody></table></div>
+<div style="margin-top:12px;padding:10px;border-radius:6px;background:var(--alt);font-size:12px;"><strong>Key Q4 Driver:</strong> Silver revenue nearly tripled YoY as global silver prices averaged significantly higher. CEO Arun Misra noted Q4 is seasonally strongest and shutdowns are now clear — validating the sequential production ramp-up guidance. Short-seller allegations addressed — auditors unmodified opinion.</div>
+<div style="margin-top:10px;padding:10px;border-radius:6px;background:var(--hi);"><strong>Management Tone: CONFIDENT.</strong> Record earnings, strong FY27 guidance, capacity doubling to 2 MTPA by 2030 confirmed, and an early FY27 dividend declaration signal management's high confidence in near-term commodity tailwinds and operational capability.</div>
+</div>
+<div class="cc">
+<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+<span style="font-weight:700;font-size:14px;">Q3 FY26 Concall</span>
+<span style="color:var(--muted);font-size:12px;">January 2026</span>
+<span class="badge bm">CAUTIOUSLY OPTIMISTIC</span>
+</div>
+<div style="font-size:13px;color:var(--sec);">Q3 FY26: Revenue &#8377;10,922 Cr (+28% YoY), PAT &#8377;3,879 Cr (+47% YoY). Silver outlook bullish — management guided silver volumes close to 680 MT FY26 guidance. Cash &#8377;9,342 Cr at Dec 2025. Maintenance capex &#36;90-100M in Q4. FY26 growth capex ~&#36;300M. Silver price bullishness explicitly stated. Key message: "Q4 is traditionally our best quarter, and all plant shutdowns are now complete."</div>
+</div>
+</div><div class="db">&#9888; Data sourced from public sources. Not SEBI-registered investment advice.</div></div>
+
+<!-- TAB 11: CAP. ALLOC. -->
+<div id="tab-11" class="tp"><div class="c">
+<div class="g2">
+<div class="card"><div class="sec">Capex Trend (&#8377; Crores)</div><div class="cw" style="height:210px;"><canvas id="hzCapexChart"></canvas></div></div>
+<div class="card"><div class="sec">Dividend Yield History (%)</div><div class="cw" style="height:210px;"><canvas id="hzDivChart"></canvas></div></div>
+</div>
+<div class="sec">Dividend History</div>
+<div class="tw card"><table>
+<thead><tr><th>Year</th><th>DPS (&#8377;)</th><th>Payout %</th><th>Total Payout (Cr)</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td class="tdhi">FY27 (1st interim)</td><td class="mono tdhi">&#8377;11.00</td><td class="mono tdhi">---</td><td class="mono tdhi">&#8377;4,648 Cr</td><td class="tdhi">Already declared Apr 2026</td></tr>
+<tr><td>FY26</td><td class="mono">&#8377;10.00</td><td class="mono">~31%</td><td class="mono">&#8377;4,225 Cr</td><td>Declared Jun 2025</td></tr>
+<tr><td>FY25</td><td class="mono">---</td><td class="mono">119%</td><td class="mono">---</td><td>Heavy payout year</td></tr>
+<tr><td>FY23</td><td class="mono">---</td><td class="mono">303%</td><td class="mono">---</td><td>Extraordinary payout — Vedanta liquidity need</td></tr>
+</tbody></table>
+<div style="padding:9px;font-size:12px;color:var(--muted);">Dividend yield at CMP &#8377;589: FY27 interim alone = 1.87%. Full-year FY27 yield could reach 5-7% if payout continues at similar pace. Attractive income play at current prices.</div>
+</div>
+<div class="sec">Capital Allocation Assessment</div>
+<div class="g2">
+<div class="card">
+<div style="display:flex;flex-direction:column;gap:10px;">
+<div style="display:flex;gap:8px;"><span style="color:var(--green);">&#10003;</span><div style="font-size:13px;"><strong>Exceptional cash generation:</strong> FCF &#8377;13,337 Cr in FY26. CFO consistently &#8377;13,000-15,000 Cr. HZL is a cash machine — one of India's largest FCF generators by absolute &#8377; amount.</div></div>
+<div style="display:flex;gap:8px;"><span style="color:var(--green);">&#10003;</span><div style="font-size:13px;"><strong>Capacity expansion commitment:</strong> $500-600M FY27 growth capex is disciplined — expanding mines and smelting capacity while maintaining AAA rating.</div></div>
+<div style="display:flex;gap:8px;"><span style="color:var(--green);">&#10003;</span><div style="font-size:13px;"><strong>Net debt improving:</strong> Net debt/EBITDA improved from 0.80x (Mar 2025) to 0.36x (Mar 2026). Even with heavy capex, strong CFO brings leverage down.</div></div>
+</div>
+</div>
+<div class="card">
+<div style="display:flex;flex-direction:column;gap:10px;">
+<div style="display:flex;gap:8px;"><span style="color:var(--red);">&#10007;</span><div style="font-size:13px;"><strong>Dividend extraction for Vedanta:</strong> HZL paid 303% of PAT as dividends in FY23, effectively transferring cash to Vedanta group. This limits HZL's ability to fully self-fund its own expansion.</div></div>
+<div style="display:flex;gap:8px;"><span style="color:var(--red);">&#10007;</span><div style="font-size:13px;"><strong>Borrowings rising despite profit growth:</strong> Borrowings grew from &#8377;8,722 Cr (FY24) to &#8377;10,964 Cr (FY25) even as profits surged — because dividends extracted more cash than retained.</div></div>
+<div style="display:flex;gap:8px;"><span style="color:var(--amber);">&#8594;</span><div style="font-size:13px;"><strong>ROCE vs WACC:</strong> ROCE at 61% (FY25) is far above any reasonable WACC estimate (~12-14%). Every rupee invested in mines delivers exceptional returns. The capital allocation logic is strong when viewed independently.</div></div>
+</div>
+</div>
+</div>
+</div><div class="db">&#9888; Data sourced from public sources. Not SEBI-registered investment advice.</div></div>
+
+<!-- TAB 12: OWNERSHIP -->
+<div id="tab-12" class="tp"><div class="c">
+<div class="g2">
+<div class="card"><div class="sec">Promoter Shareholding Trend (%)</div><div class="cw" style="height:210px;"><canvas id="hzPromChart"></canvas></div></div>
+<div class="card"><div class="sec">FII &amp; DII Trend (%)</div><div class="cw" style="height:210px;"><canvas id="hzFDChart"></canvas></div></div>
+</div>
+<div class="sec">Shareholding Pattern — Quarterly (%)</div>
+<div class="tw card"><table>
+<thead><tr><th>Category</th><th>Mar23</th><th>Sep23</th><th>Mar24</th><th>Sep24</th><th>Dec24</th><th>Mar25</th><th>Jun25</th><th class="tdhi">Dec25</th></tr></thead>
+<tbody>
+<tr><td><strong>Promoters (Vedanta)</strong></td><td class="mono">64.92</td><td class="mono">64.92</td><td class="mono">64.92</td><td class="mono">63.42</td><td class="mono">63.42</td><td class="mono">63.42</td><td class="mono">61.84</td><td class="mono tdhi" style="color:var(--red);">61.84</td></tr>
+<tr><td><strong>Govt. of India</strong></td><td class="mono">29.54</td><td class="mono">29.54</td><td class="mono">29.54</td><td class="mono">29.54</td><td class="mono">27.92</td><td class="mono">27.92</td><td class="mono">27.92</td><td class="mono tdhi">27.92</td></tr>
+<tr><td><strong>FIIs</strong></td><td class="mono">0.80</td><td class="mono">0.75</td><td class="mono">0.60</td><td class="mono">1.01</td><td class="mono">1.38</td><td class="mono">1.43</td><td class="mono">1.36</td><td class="mono tdhi" style="color:var(--green);">1.54</td></tr>
+<tr><td><strong>DIIs</strong></td><td class="mono">2.94</td><td class="mono">2.98</td><td class="mono">2.98</td><td class="mono">3.12</td><td class="mono">4.12</td><td class="mono">4.14</td><td class="mono">4.81</td><td class="mono tdhi" style="color:var(--green);">4.68</td></tr>
+<tr><td><strong>Public</strong></td><td class="mono">1.79</td><td class="mono">1.81</td><td class="mono">1.97</td><td class="mono">2.92</td><td class="mono">3.16</td><td class="mono">3.10</td><td class="mono">4.07</td><td class="mono tdhi">4.01</td></tr>
+<tr><td style="color:var(--muted);font-size:12px;">Shareholders (count)</td><td class="mono">3.2L</td><td class="mono">3.8L</td><td class="mono">4.2L</td><td class="mono">6.2L</td><td class="mono">6.9L</td><td class="mono">7.1L</td><td class="mono">8.2L</td><td class="mono tdhi">7.9L</td></tr>
+</tbody></table></div>
+<div class="sec">Ownership Quality</div>
+<div class="g2">
+<div class="card">
+<div style="display:flex;flex-direction:column;gap:10px;">
+<div style="border-left:3px solid var(--red);padding-left:10px;"><div style="font-weight:700;font-size:13px;">Vedanta Stake Declining (-3.1% in 3Y)</div><div style="font-size:12px;color:var(--sec);">Vedanta's stake fell from 64.92% to 61.84% — likely through stake monetisation to service Vedanta group debt. Watch for further decline and associated overhang.</div></div>
+<div style="border-left:3px solid var(--red);padding-left:10px;"><div style="font-weight:700;font-size:13px;">50.1% Pledged — Critical Risk</div><div style="font-size:12px;color:var(--sec);">DTD's pledge of 50.1% HZL shares for Vedanta NCDs (Mar 2026 disclosure). Highest governance concern. Forced selling scenario could occur if Vedanta faces refinancing failure.</div></div>
+</div>
+</div>
+<div class="card">
+<div style="display:flex;flex-direction:column;gap:10px;">
+<div style="border-left:3px solid var(--green);padding-left:10px;"><div style="font-weight:700;font-size:13px;">DII Interest Building (4.68% Dec 25)</div><div style="font-size:12px;color:var(--sec);">Domestic mutual funds increasing allocations — 7-fold increase in MF schemes holding HZL in FY26. 37 MF schemes hold HZL positions. Quality institutional interest building.</div></div>
+<div style="border-left:3px solid var(--blue);padding-left:10px;"><div style="font-weight:700;font-size:13px;">GoI as Anchor Stakeholder</div><div style="font-size:12px;color:var(--sec);">Government of India's 27.92% stake acts as a governance anchor. Limits extreme promoter actions and provides regulatory support for mine operations.</div></div>
+</div>
+</div>
+</div>
+</div><div class="db">&#9888; Data sourced from public sources. Not SEBI-registered investment advice.</div></div>
+
+<!-- TAB 13: EVENTS -->
+<div id="tab-13" class="tp"><div class="c">
+<div class="sec">Event Timeline</div>
+<div class="tw card"><table>
+<thead><tr><th>Date</th><th>Type</th><th>Headline</th><th>Impact</th></tr></thead>
+<tbody>
+<tr><td>Apr 2026</td><td><span class="badge bh">RESULTS</span></td><td>Q4 FY26: PAT &#8377;5,033 Cr (+68%), Revenue &#8377;13,544 Cr (+49%) — all-time records</td><td>Silver tripling revenue. Record EBITDA margin 57%. FY26 PAT &#8377;13,832 Cr.</td></tr>
+<tr><td>Apr 2026</td><td><span class="badge bl">DIVIDEND</span></td><td>FY27 interim dividend &#8377;11/share (Record: Apr 30, 2026)</td><td>&#8377;4,648 Cr payout. 10% higher than FY26. Signals FY27 confidence.</td></tr>
+<tr><td>Mar 2026</td><td><span class="badge bh">GOVERNANCE</span></td><td>DTD encumbers 50.1% HZL shares for Vedanta NCD redemption (&#8377;2,575 Cr NCDs)</td><td>Largest governance concern. Pledged shares create forced selling risk.</td></tr>
+<tr><td>Mar 2026</td><td><span class="badge bm">ESG</span></td><td>EcoZen low-carbon zinc partnership with Tata Steel; 75% lower carbon footprint</td><td>Positive ESG positioning. Potential for green premium pricing in Europe.</td></tr>
+<tr><td>Jan 2026</td><td><span class="badge bl">RESULTS</span></td><td>Q3 FY26: Revenue &#8377;10,922 Cr (+28% YoY), PAT &#8377;3,879 Cr (+47% YoY)</td><td>Silver price surge beginning to show. Strong operational performance.</td></tr>
+<tr><td>Nov 2025</td><td><span class="badge bm">STRATEGY</span></td><td>Capacity doubling plan — 2 MTPA by 2030 announced</td><td>Long-term volume growth roadmap. Decouples earnings from price cycles.</td></tr>
+<tr><td>Oct 2025</td><td><span class="badge bl">RATING</span></td><td>CRISIL reaffirms AAA/Stable; ICRA AAA/Stable maintained</td><td>Highest credit quality confirmed. Supports low borrowing cost.</td></tr>
+<tr><td>Aug 2025</td><td><span class="badge bl">RESULTS</span></td><td>Q1 FY26: Revenue &#8377;7,723 Cr, PAT &#8377;2,204 Cr; record mined metal Q1</td><td>Seasonal weakness in zinc demand but strong operational start.</td></tr>
+</tbody></table></div>
+<div class="sec">Upcoming Catalysts</div>
+<div class="g3">
+<div class="card" style="padding:13px;border-left:4px solid var(--orange);"><div style="font-weight:700;font-size:13px;">Q1 FY27 Results</div><div style="font-size:12px;color:var(--muted);margin-top:3px;">Expected July 2026. First full quarter under FY27 guidance. Fertiliser plant commissioning update critical.</div></div>
+<div class="card" style="padding:13px;border-left:4px solid var(--green);"><div style="font-weight:700;font-size:13px;">Fertiliser Plant Commissioning</div><div style="font-size:12px;color:var(--muted);margin-top:3px;">Q2 FY27 target (Oct-Nov 2026). 510 KTPA zinc-based fertiliser. New revenue vertical — first announcement post-commissioning will be a catalyst.</div></div>
+<div class="card" style="padding:13px;border-left:4px solid var(--blue);"><div style="font-weight:700;font-size:13px;">Silver Price Trajectory</div><div style="font-size:12px;color:var(--muted);margin-top:3px;">Most critical near-term variable. Watch LME silver monthly. Each $5/oz move in silver = ~&#8377;1,500-2,000 Cr PAT impact annually.</div></div>
+<div class="card" style="padding:13px;border-left:4px solid var(--amber);"><div style="font-weight:700;font-size:13px;">Vedanta NCD Redemption</div><div style="font-size:12px;color:var(--muted);margin-top:3px;">Track Vedanta group's NCD redemption schedule. If redeemed without forced HZL share sales, the governance overhang reduces significantly.</div></div>
+<div class="card" style="padding:13px;border-left:4px solid var(--amber);"><div style="font-weight:700;font-size:13px;">GoI Divestment Decision</div><div style="font-size:12px;color:var(--muted);margin-top:3px;">Any government decision to sell its 27.9% stake would increase free float dramatically and could trigger re-rating. Long-shot optionality.</div></div>
+<div class="card" style="padding:13px;border-left:4px solid var(--green);"><div style="font-weight:700;font-size:13px;">LME Zinc Price</div><div style="font-size:12px;color:var(--muted);margin-top:3px;">Most critical variable. At $3,000/MT+ HZL is a clear buy on commodity momentum. Below $2,400/MT raises earnings risk significantly.</div></div>
+</div>
+</div><div class="db">&#9888; Data sourced from public sources (Screener.in, BSE, Groww, Univest, Informist). Not SEBI-registered investment advice. Research date: April 27, 2026.</div></div>
+
+<script>
+function tc(){return document.documentElement.getAttribute('data-theme')==='dark'?'#CBD5E1':'#374151';}
+function toggleTheme(){const h=document.documentElement;h.setAttribute('data-theme',h.getAttribute('data-theme')==='dark'?'light':'dark');rbc();}
+const tbs=document.querySelectorAll('.tb');
+function showTab(n){document.querySelectorAll('.tp').forEach((p,i)=>p.classList.toggle('active',i===n));tbs.forEach((b,i)=>b.classList.toggle('active',i===n));window.scrollTo({top:0,behavior:'smooth'});}
+let charts=[];
+function dch(){charts.forEach(c=>{try{c.destroy();}catch(e){}});charts=[];}
+function rbc(){dch();setTimeout(bc,60);}
+function bc(){
+Chart.defaults.font.size=13;Chart.defaults.color=tc();
+const gc='rgba(100,116,139,0.15)';
+const pie=document.getElementById('hzPieChart');
+if(pie){charts.push(new Chart(pie,{type:'doughnut',data:{labels:['Zinc','Silver','Lead','Other'],datasets:[{data:[54,25,13,8],backgroundColor:['#0F1F3D','#C0C0C0','#6B7280','#E8701A'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11},color:tc(),boxWidth:12}}}}}))}
+const rp=document.getElementById('hzRevPatChart');
+if(rp){const yrs=['FY16','FY17','FY18','FY19','FY20','FY21','FY22','FY23','FY24','FY25','FY26'];const rev=[14181,17273,22082,21118,18561,22629,29440,34098,28934,33969,40844];const pat=[8175,8316,9276,7956,6805,7980,9630,10520,7787,10279,13832];charts.push(new Chart(rp,{type:'bar',data:{labels:yrs,datasets:[{label:'Revenue',data:rev,backgroundColor:'rgba(15,31,61,0.7)',yAxisID:'y'},{label:'PAT',data:pat,type:'line',borderColor:'#E8701A',backgroundColor:'rgba(232,112,26,0.1)',yAxisID:'y1',tension:0.3,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc(),font:{size:11}}}},scales:{x:{ticks:{color:tc(),font:{size:10}},grid:{display:false}},y:{ticks:{color:tc()},grid:{color:gc},title:{display:true,text:'Rev (Cr)',color:tc()}},y1:{position:'right',ticks:{color:tc()},grid:{display:false},title:{display:true,text:'PAT (Cr)',color:tc()}}}}}))}
+const mg=document.getElementById('hzMarginChart');
+if(mg){const mdata=[44,56,56,51,48,52,55,51,47,51,54];charts.push(new Chart(mg,{type:'bar',data:{labels:['FY16','FY17','FY18','FY19','FY20','FY21','FY22','FY23','FY24','FY25','FY26'],datasets:[{label:'EBITDA Margin %',data:mdata,backgroundColor:mdata.map(v=>v>52?'rgba(22,163,74,0.75)':'rgba(15,31,61,0.65)'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc()}}},scales:{x:{ticks:{color:tc(),font:{size:10}},grid:{display:false}},y:{ticks:{color:tc(),callback:v=>v+'%'},grid:{color:gc},min:40,max:60}}}}))}
+const pe=document.getElementById('hzPEChart');
+if(pe){charts.push(new Chart(pe,{type:'line',data:{labels:['FY20','FY21','FY22','FY23','FY24','FY25','FY26'],datasets:[{label:'Trailing PE',data:[20,15,18,22,28,18,18],borderColor:'#E8701A',tension:0.4,pointRadius:5,fill:false},{label:'5Y Avg (16x)',data:[16,16,16,16,16,16,16],borderColor:'#16A34A',borderDash:[5,5],pointRadius:0},{label:'Peak (24x)',data:[24,24,24,24,24,24,24],borderColor:'#DC2626',borderDash:[5,5],pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc(),font:{size:11},boxWidth:14}}},scales:{x:{ticks:{color:tc()},grid:{display:false}},y:{ticks:{color:tc(),callback:v=>v+'x'},grid:{color:gc}}}}}))}
+const cx=document.getElementById('hzCapexChart');
+if(cx){charts.push(new Chart(cx,{type:'bar',data:{labels:['FY20','FY21','FY22','FY23','FY24','FY25'],datasets:[{label:'Capex (Cr)',data:[2648,2435,3000,2800,3405,2658],backgroundColor:'rgba(15,31,61,0.7)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc()}}},scales:{x:{ticks:{color:tc()},grid:{display:false}},y:{ticks:{color:tc()},grid:{color:gc}}}}}))}
+const dv=document.getElementById('hzDivChart');
+if(dv){charts.push(new Chart(dv,{type:'line',data:{labels:['FY20','FY21','FY22','FY23','FY24','FY25','FY26 Q1'],datasets:[{label:'Div/Share (Rs)',data:[14,21,18,40,10,0,11],borderColor:'#E8701A',backgroundColor:'rgba(232,112,26,0.1)',tension:0.3,pointRadius:4,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc()}}},scales:{x:{ticks:{color:tc()},grid:{display:false}},y:{ticks:{color:tc()},grid:{color:gc},min:0}}}}))}
+const pr=document.getElementById('hzPromChart');
+if(pr){charts.push(new Chart(pr,{type:'line',data:{labels:['Mar23','Sep23','Mar24','Sep24','Dec24','Mar25','Jun25','Dec25'],datasets:[{label:'Promoter %',data:[64.92,64.92,64.92,63.42,63.42,63.42,61.84,61.84],borderColor:'#E8701A',backgroundColor:'rgba(232,112,26,0.1)',tension:0.2,pointRadius:4,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc()}}},scales:{x:{ticks:{color:tc(),font:{size:9},maxRotation:45},grid:{display:false}},y:{ticks:{color:tc(),callback:v=>v+'%'},grid:{color:gc},min:55,max:70}}}}))}
+const fd=document.getElementById('hzFDChart');
+if(fd){charts.push(new Chart(fd,{type:'bar',data:{labels:['Mar23','Sep23','Mar24','Sep24','Dec24','Mar25','Jun25','Dec25'],datasets:[{label:'FII %',data:[0.80,0.75,0.60,1.01,1.38,1.43,1.36,1.54],backgroundColor:'rgba(29,78,216,0.7)',borderRadius:3},{label:'DII %',data:[2.94,2.98,2.98,3.12,4.12,4.14,4.81,4.68],backgroundColor:'rgba(22,163,74,0.7)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc()}}},scales:{x:{ticks:{color:tc(),font:{size:9}},grid:{display:false}},y:{ticks:{color:tc(),callback:v=>v+'%'},grid:{color:gc}}}}}))}
+}
+document.addEventListener('DOMContentLoaded',bc);
+</script>
+</body></html>
